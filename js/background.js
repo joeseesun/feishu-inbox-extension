@@ -427,6 +427,7 @@ async function isPageBookmarked(url) {
  */
 async function toggleBookmark(pageData) {
   try {
+    console.log('🔄 Toggling bookmark for:', pageData.title);
     const result = await chrome.storage.local.get(['bookmarkedPages']);
     const bookmarkedPages = result.bookmarkedPages || [];
     
@@ -436,7 +437,8 @@ async function toggleBookmark(pageData) {
       // Remove bookmark
       bookmarkedPages.splice(existingIndex, 1);
       await chrome.storage.local.set({ bookmarkedPages });
-      await showBadge('★', '#ffa726'); // Orange star for unbookmarked
+      console.log('📌 Bookmark removed');
+      // Don't show badge here, let the caller handle it
       return false;
     } else {
       // Add bookmark
@@ -454,7 +456,8 @@ async function toggleBookmark(pageData) {
       }
       
       await chrome.storage.local.set({ bookmarkedPages });
-      await showBadge('★', '#4CAF50'); // Green star for bookmarked
+      console.log('📌 Bookmark added');
+      // Don't show badge here, let the caller handle it
       return true;
     }
   } catch (error) {
@@ -540,6 +543,9 @@ chrome.action.onClicked.addListener(async (tab) => {
   try {
     console.log('🖱️ Extension icon clicked');
     
+    // 立即显示一个badge测试
+    await showBadge('🔄', '#2196F3');
+    
     // Extract page data
     const pageData = await extractPageData(tab);
     if (!pageData) {
@@ -549,47 +555,43 @@ chrome.action.onClicked.addListener(async (tab) => {
     }
     console.log('📄 Page data extracted:', pageData.title);
     
-    // Toggle bookmark status
-    const isBookmarked = await toggleBookmark(pageData);
-    console.log('📌 Bookmark toggled, isBookmarked:', isBookmarked);
+    // Show loading state
+    await showBadge('...', '#2196F3'); // Blue dots for loading
+    console.log('💾 Sending to multi-dimensional table...');
     
-    // If newly bookmarked, also save to Feishu and add to history
-    if (isBookmarked) {
-      try {
-        await showBadge('...', '#2196F3'); // Show saving indicator
-        console.log('💾 Attempting to save to Feishu...');
-        
-        // Load and validate settings
-        await loadUserSettings();
-        
-        // Check if we have valid settings
-        if (!feishuAPI.appId || !feishuAPI.appSecret) {
-          console.error('❌ Missing Feishu API credentials');
-          throw new Error('请先在扩展设置中配置飞书应用信息');
-        }
-        
-        await feishuAPI.saveRecord(pageData);
-        console.log('✅ Successfully saved to Feishu');
-        
-        // Add to collection history
-        await addToHistory({
-          ...pageData,
-          hasScreenshot: !!pageData.screenshot
-        });
-        
-        await showBadge('✓', '#4CAF50'); // Show success
-      } catch (error) {
-        console.error('💥 Failed to save to Feishu:', error);
-        
-        // Still add to history even if Feishu save failed
-        await addToHistory({
-          ...pageData,
-          hasScreenshot: !!pageData.screenshot,
-          saveError: true
-        });
-        
-        await showBadge('⚠', '#ffa726'); // Show warning (bookmarked but not saved)
+    try {
+      // Load and validate settings
+      await loadUserSettings();
+      
+      // Check if we have valid settings
+      if (!feishuAPI.appId || !feishuAPI.appSecret) {
+        console.error('❌ Missing Feishu API credentials');
+        throw new Error('请先在扩展设置中配置飞书应用信息');
       }
+      
+      await feishuAPI.saveRecord(pageData);
+      console.log('✅ Successfully sent to table');
+      
+      // Add to collection history
+      await addToHistory({
+        ...pageData,
+        hasScreenshot: !!pageData.screenshot
+      });
+      
+      // Show success - green checkmark
+      await showBadge('✓', '#4CAF50');
+    } catch (error) {
+      console.error('💥 Failed to send to table:', error);
+      
+      // Still add to history even if send failed
+      await addToHistory({
+        ...pageData,
+        hasScreenshot: !!pageData.screenshot,
+        saveError: true
+      });
+      
+      // Show failure - red X
+      await showBadge('✗', '#F44336');
     }
   } catch (error) {
     console.error('💥 Error handling icon click:', error);
@@ -639,20 +641,123 @@ async function addToHistory(data) {
  */
 async function extractPageData(tab) {
   try {
-    // Try to get data from content script
+    console.log('🔍 Attempting to extract data from content script...');
+    
+    // First, try to inject content script if needed
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['js/content-enhanced.js']
+      });
+      console.log('✅ Content script injected successfully');
+    } catch (injectionError) {
+      console.log('ℹ️ Content script already exists or injection failed:', injectionError.message);
+    }
+    
+    // Now try to get data from content script
     const pageData = await chrome.tabs.sendMessage(tab.id, { action: 'extractData' });
-    if (pageData) {
+    if (pageData && pageData.content && pageData.content.length > 100) {
+      console.log('✅ Rich content extracted from content script:', {
+        title: pageData.title,
+        contentLength: pageData.content.length,
+        quality: pageData.meta?.extractionQuality
+      });
       return pageData;
     }
   } catch (error) {
-    console.warn('Could not get data from content script, using basic tab info');
+    console.warn('❌ Could not get data from content script:', error.message);
   }
   
-  // Fallback to basic tab info
+  console.log('🔄 Falling back to basic tab extraction...');
+  
+  // Enhanced fallback: try to get basic page content via executeScript
+  let pageContent = '';
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      function: () => {
+        // Basic content extraction without external dependencies
+        const title = document.title || '';
+        const description = document.querySelector('meta[name="description"]')?.content || '';
+        
+        // Try to get main content
+        let content = '';
+        const mainSelectors = [
+          'main', 'article', '.main-content', '.content', '.post-content', 
+          '.entry-content', '.article-content', '#content', '#main-content'
+        ];
+        
+        let mainElement = null;
+        for (const selector of mainSelectors) {
+          const element = document.querySelector(selector);
+          if (element && element.textContent.trim().length > 200) {
+            mainElement = element;
+            break;
+          }
+        }
+        
+        if (!mainElement) {
+          mainElement = document.body;
+        }
+        
+        // Extract text content and create basic markdown
+        const textContent = mainElement.textContent || mainElement.innerText || '';
+        const cleanText = textContent.replace(/\s+/g, ' ').trim();
+        
+        // Create markdown structure
+        content = `# ${title}\n\n`;
+        if (description) {
+          content += `${description}\n\n`;
+        }
+        content += `**Source:** [${window.location.href}](${window.location.href})\n\n`;
+        
+        // Add main content in chunks
+        if (cleanText.length > 0) {
+          content += '## Content\n\n';
+          // Split long content into paragraphs
+          const words = cleanText.split(' ');
+          let currentParagraph = '';
+          
+          for (let i = 0; i < Math.min(words.length, 1000); i++) {
+            currentParagraph += words[i] + ' ';
+            if (currentParagraph.length > 200 && words[i].endsWith('.')) {
+              content += currentParagraph.trim() + '\n\n';
+              currentParagraph = '';
+            }
+          }
+          
+          if (currentParagraph.trim()) {
+            content += currentParagraph.trim() + '\n\n';
+          }
+        }
+        
+        return {
+          title,
+          description,
+          url: window.location.href,
+          content: content.trim()
+        };
+      }
+    });
+    
+    if (results && results[0] && results[0].result) {
+      const fallbackData = results[0].result;
+      console.log('✅ Fallback content extracted:', {
+        title: fallbackData.title,
+        contentLength: fallbackData.content.length
+      });
+      return fallbackData;
+    }
+  } catch (fallbackError) {
+    console.error('❌ Fallback extraction failed:', fallbackError);
+  }
+  
+  // Final fallback to minimal tab info
+  console.log('⚠️ Using minimal tab info as last resort');
   return {
-    title: tab.title || '',
+    title: tab.title || 'Untitled Page',
     url: tab.url || '',
     description: '',
-    content: `# ${tab.title}\n\n[${tab.url}](${tab.url})`
+    content: `# ${tab.title || 'Untitled Page'}\n\n**URL:** [${tab.url}](${tab.url})\n\n*Content extraction was not possible for this page.*`
   };
 }
