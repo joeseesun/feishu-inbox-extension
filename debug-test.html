@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Test</title>
+</head>
+<body>
+    <h1>扩展调试测试</h1>
+    <button onclick="testOptions()">测试选项页面</button>
+    <button onclick="testBackground()">测试后台脚本</button>
+    <button onclick="testStorage()">测试存储</button>
+    
+    <div id="results"></div>
+    
+    <script>
+        async function testOptions() {
+            console.log('Testing options page...');
+            const results = document.getElementById('results');
+            
+            // Test if options controller exists
+            if (window.optionsController) {
+                results.innerHTML += '<p>✅ Options controller exists</p>';
+                
+                // Test method calls
+                try {
+                    window.optionsController.readFormValues();
+                    results.innerHTML += '<p>✅ readFormValues works</p>';
+                } catch (e) {
+                    results.innerHTML += '<p>❌ readFormValues failed: ' + e.message + '</p>';
+                }
+            } else {
+                results.innerHTML += '<p>❌ Options controller not found</p>';
+            }
+        }
+        
+        async function testBackground() {
+            console.log('Testing background script...');
+            const results = document.getElementById('results');
+            
+            try {
+                const response = await chrome.runtime.sendMessage({
+                    action: 'testConnection',
+                    settings: {
+                        appId: 'test',
+                        appSecret: 'test',
+                        tableUrl: 'https://test.feishu.cn/base/test'
+                    }
+                });
+                results.innerHTML += '<p>✅ Background script responds: ' + JSON.stringify(response) + '</p>';
+            } catch (e) {
+                results.innerHTML += '<p>❌ Background script failed: ' + e.message + '</p>';
+            }
+        }
+        
+        async function testStorage() {
+            console.log('Testing storage...');
+            const results = document.getElementById('results');
+            
+            try {
+                await chrome.storage.sync.set({ test: 'value' });
+                const result = await chrome.storage.sync.get(['test']);
+                results.innerHTML += '<p>✅ Storage works: ' + JSON.stringify(result) + '</p>';
+            } catch (e) {
+                results.innerHTML += '<p>❌ Storage failed: ' + e.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>

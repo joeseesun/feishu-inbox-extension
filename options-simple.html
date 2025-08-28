@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feishu Inbox - 设置测试</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0066ff;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #0066ff;
+        }
+        button {
+            background: #0066ff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #0052cc;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .status.success { background: #e6f9f3; color: #00d084; }
+        .status.error { background: #ffebee; color: #ff4757; }
+        .status.info { background: #e6f3ff; color: #0066ff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Feishu Inbox 设置</h1>
+        
+        <div class="form-group">
+            <label for="appId">App ID *</label>
+            <input type="text" id="appId" placeholder="cli_xxxxxxxxxxxxxxxx">
+        </div>
+        
+        <div class="form-group">
+            <label for="appSecret">App Secret *</label>
+            <input type="password" id="appSecret" placeholder="请输入你的App Secret">
+        </div>
+        
+        <div class="form-group">
+            <label for="tableUrl">多维表格URL *</label>
+            <input type="text" id="tableUrl" placeholder="https://example.feishu.cn/base/xxxxx">
+        </div>
+        
+        <button onclick="loadDefaultSettings()">加载默认设置</button>
+        <button onclick="testConnection()">测试连接</button>
+        <button onclick="saveSettings()">保存设置</button>
+        
+        <div id="status" class="status" style="display: none;"></div>
+    </div>
+
+    <script>
+        // 默认设置
+        const defaultSettings = {
+            appId: 'cli_a8250092182a500e',
+            appSecret: 'NVJH0EfY8okFCHs6SKfdrecXU4J7IIP7',
+            tableUrl: 'https://xiangyangqiaomu.feishu.cn/base/SvZEb1irRawBEsseAUGcFvv4nbe?table=tblJlIKUL573YWjk&view=vewSl681bS'
+        };
+        
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+        }
+        
+        function loadDefaultSettings() {
+            document.getElementById('appId').value = defaultSettings.appId;
+            document.getElementById('appSecret').value = defaultSettings.appSecret;
+            document.getElementById('tableUrl').value = defaultSettings.tableUrl;
+            showStatus('默认设置已加载', 'success');
+        }
+        
+        function parseTableUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                const pathParts = urlObj.pathname.split('/');
+                
+                if (pathParts.length >= 3 && pathParts[1] === 'base') {
+                    const appToken = pathParts[2];
+                    const tableId = urlObj.searchParams.get('table');
+                    
+                    if (appToken && tableId) {
+                        return { appToken, tableId };
+                    }
+                }
+                
+                throw new Error('Invalid URL format');
+            } catch (error) {
+                return null;
+            }
+        }
+        
+        async function testConnection() {
+            const appId = document.getElementById('appId').value.trim();
+            const appSecret = document.getElementById('appSecret').value.trim();
+            const tableUrl = document.getElementById('tableUrl').value.trim();
+            
+            if (!appId || !appSecret || !tableUrl) {
+                showStatus('请填写所有必填字段', 'error');
+                return;
+            }
+            
+            const parsed = parseTableUrl(tableUrl);
+            if (!parsed) {
+                showStatus('表格URL格式不正确', 'error');
+                return;
+            }
+            
+            showStatus('正在测试连接...', 'info');
+            
+            try {
+                const result = await chrome.runtime.sendMessage({
+                    action: 'testConnection',
+                    settings: {
+                        appId,
+                        appSecret,
+                        appToken: parsed.appToken,
+                        tableId: parsed.tableId,
+                        tableUrl
+                    }
+                });
+                
+                if (result && result.success) {
+                    showStatus(`连接成功！找到 ${result.fieldsCount || 0} 个字段`, 'success');
+                } else {
+                    showStatus(`连接失败: ${result.error || '未知错误'}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`连接失败: ${error.message}`, 'error');
+            }
+        }
+        
+        async function saveSettings() {
+            const settings = {
+                appId: document.getElementById('appId').value.trim(),
+                appSecret: document.getElementById('appSecret').value.trim(),
+                tableUrl: document.getElementById('tableUrl').value.trim()
+            };
+            
+            if (!settings.appId || !settings.appSecret || !settings.tableUrl) {
+                showStatus('请填写所有必填字段', 'error');
+                return;
+            }
+            
+            const parsed = parseTableUrl(settings.tableUrl);
+            if (!parsed) {
+                showStatus('表格URL格式不正确', 'error');
+                return;
+            }
+            
+            settings.appToken = parsed.appToken;
+            settings.tableId = parsed.tableId;
+            
+            try {
+                await chrome.storage.sync.set({ feishuInboxSettings: settings });
+                showStatus('设置已保存', 'success');
+            } catch (error) {
+                showStatus(`保存失败: ${error.message}`, 'error');
+            }
+        }
+        
+        // 页面加载时自动加载默认设置
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDefaultSettings();
+        });
+    </script>
+</body>
+</html>

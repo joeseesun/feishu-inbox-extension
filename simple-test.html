@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>简单存储测试</title>
+</head>
+<body>
+    <h1>直接存储测试</h1>
+    <input id="appId" placeholder="App ID">
+    <input id="appSecret" placeholder="App Secret">
+    <input id="tableUrl" placeholder="表格URL">
+    <button id="save">保存</button>
+    <button id="load">加载</button>
+    <button id="clear">清除</button>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('save').onclick = async () => {
+            const data = {
+                appId: document.getElementById('appId').value,
+                appSecret: document.getElementById('appSecret').value,
+                tableUrl: document.getElementById('tableUrl').value
+            };
+            
+            try {
+                await chrome.storage.local.set({ feishuInboxSettings: data });
+                document.getElementById('result').innerHTML = '✅ 保存成功: ' + JSON.stringify(data);
+            } catch (error) {
+                document.getElementById('result').innerHTML = '❌ 保存失败: ' + error.message;
+            }
+        };
+
+        document.getElementById('load').onclick = async () => {
+            try {
+                const result = await chrome.storage.local.get(['feishuInboxSettings']);
+                if (result.feishuInboxSettings) {
+                    const data = result.feishuInboxSettings;
+                    document.getElementById('appId').value = data.appId || '';
+                    document.getElementById('appSecret').value = data.appSecret || '';
+                    document.getElementById('tableUrl').value = data.tableUrl || '';
+                    document.getElementById('result').innerHTML = '✅ 加载成功: ' + JSON.stringify(data);
+                } else {
+                    document.getElementById('result').innerHTML = '❌ 没有找到保存的数据';
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = '❌ 加载失败: ' + error.message;
+            }
+        };
+
+        document.getElementById('clear').onclick = async () => {
+            try {
+                await chrome.storage.local.clear();
+                document.getElementById('appId').value = '';
+                document.getElementById('appSecret').value = '';
+                document.getElementById('tableUrl').value = '';
+                document.getElementById('result').innerHTML = '✅ 清除完成';
+            } catch (error) {
+                document.getElementById('result').innerHTML = '❌ 清除失败: ' + error.message;
+            }
+        };
+    </script>
+</body>
+</html>

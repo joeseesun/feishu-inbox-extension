@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Feishu Inbox</title>
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="stylesheet" href="css/popup.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Feishu Inbox</h1>
+            <p>Save current page to Feishu table</p>
+        </div>
+
+        <div class="content" id="content">
+            <!-- Loading state -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Extracting page content...</p>
+            </div>
+
+            <!-- Main interface -->
+            <div id="main-interface" class="main-interface" style="display: none;">
+                <div class="preview">
+                    <div class="field">
+                        <label>Title:</label>
+                        <div class="field-value" id="title-preview"></div>
+                    </div>
+                    
+                    <div class="field">
+                        <label>Description:</label>
+                        <div class="field-value" id="description-preview"></div>
+                    </div>
+                    
+                    <div class="field">
+                        <label>URL:</label>
+                        <div class="field-value" id="url-preview"></div>
+                    </div>
+                    
+                    <div class="field">
+                        <label>Content Preview:</label>
+                        <div class="field-value content-preview" id="content-preview"></div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button id="save-btn" class="btn btn-primary">
+                        Save to Feishu
+                    </button>
+                    <button id="screenshot-btn" class="btn btn-secondary">
+                        Include Screenshot
+                    </button>
+                </div>
+            </div>
+
+            <!-- Success state -->
+            <div id="success-state" class="success-state" style="display: none;">
+                <div class="success-icon">✓</div>
+                <h3>Successfully Saved!</h3>
+                <p>Page content has been saved to your Feishu table.</p>
+                <button id="open-table-btn" class="btn btn-primary">
+                    Open Feishu Table
+                </button>
+            </div>
+
+            <!-- Error state -->
+            <div id="error-state" class="error-state" style="display: none;">
+                <div class="error-icon">⚠</div>
+                <h3>Error</h3>
+                <p id="error-message">Something went wrong. Please try again.</p>
+                <button id="retry-btn" class="btn btn-primary">
+                    Retry
+                </button>
+            </div>
+        </div>
+
+        <div class="settings">
+            <button id="settings-btn" class="btn btn-text">Settings</button>
+        </div>
+    </div>
+
+    <script src="js/popup.js"></script>
+</body>
+</html>

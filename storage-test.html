@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>存储测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { margin: 10px; padding: 10px 20px; }
+        .result { background: #f0f0f0; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Chrome 扩展存储测试</h1>
+    
+    <h2>测试基本存储功能</h2>
+    <input type="text" id="testValue" placeholder="输入测试值" value="test123">
+    <button onclick="saveTest()">保存测试值</button>
+    <button onclick="loadTest()">加载测试值</button>
+    <div id="testResult" class="result"></div>
+    
+    <h2>测试飞书设置存储</h2>
+    <input type="text" id="appId" placeholder="App ID" value="cli_test123">
+    <input type="text" id="appSecret" placeholder="App Secret" value="secret123">
+    <input type="text" id="tableUrl" placeholder="表格URL" value="https://test.feishu.cn/base/test">
+    <button onclick="saveFeishuSettings()">保存飞书设置</button>
+    <button onclick="loadFeishuSettings()">加载飞书设置</button>
+    <div id="feishuResult" class="result"></div>
+    
+    <h2>清理存储</h2>
+    <button onclick="clearAll()">清除所有存储</button>
+    
+    <script>
+        async function saveTest() {
+            try {
+                const value = document.getElementById('testValue').value;
+                await chrome.storage.sync.set({ testKey: value });
+                document.getElementById('testResult').innerHTML = '✅ 保存成功: ' + value;
+            } catch (error) {
+                document.getElementById('testResult').innerHTML = '❌ 保存失败: ' + error.message;
+            }
+        }
+        
+        async function loadTest() {
+            try {
+                const result = await chrome.storage.sync.get(['testKey']);
+                document.getElementById('testResult').innerHTML = '📥 加载结果: ' + JSON.stringify(result);
+            } catch (error) {
+                document.getElementById('testResult').innerHTML = '❌ 加载失败: ' + error.message;
+            }
+        }
+        
+        async function saveFeishuSettings() {
+            try {
+                const settings = {
+                    appId: document.getElementById('appId').value,
+                    appSecret: document.getElementById('appSecret').value,
+                    tableUrl: document.getElementById('tableUrl').value
+                };
+                await chrome.storage.sync.set({ feishuInboxSettings: settings });
+                document.getElementById('feishuResult').innerHTML = '✅ 飞书设置保存成功: ' + JSON.stringify(settings);
+            } catch (error) {
+                document.getElementById('feishuResult').innerHTML = '❌ 飞书设置保存失败: ' + error.message;
+            }
+        }
+        
+        async function loadFeishuSettings() {
+            try {
+                const result = await chrome.storage.sync.get(['feishuInboxSettings']);
+                document.getElementById('feishuResult').innerHTML = '📥 飞书设置: ' + JSON.stringify(result, null, 2);
+            } catch (error) {
+                document.getElementById('feishuResult').innerHTML = '❌ 飞书设置加载失败: ' + error.message;
+            }
+        }
+        
+        async function clearAll() {
+            try {
+                await chrome.storage.sync.clear();
+                document.getElementById('testResult').innerHTML = '🗑️ 所有存储已清除';
+                document.getElementById('feishuResult').innerHTML = '🗑️ 所有存储已清除';
+            } catch (error) {
+                console.error('清除失败:', error);
+            }
+        }
+    </script>
+</body>
+</html>

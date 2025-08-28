@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A sample test page for testing the Feishu Inbox Chrome extension functionality">
+    <meta property="og:title" content="Test Page for Feishu Inbox Extension">
+    <meta property="og:description" content="This is a comprehensive test page to validate content extraction and Markdown conversion.">
+    <title>Test Page - Feishu Inbox Extension</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .hidden { display: none; }
+        code { background-color: #f4f4f4; padding: 2px 4px; border-radius: 3px; }
+        pre { background-color: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        blockquote { border-left: 4px solid #ddd; margin: 0; padding-left: 16px; font-style: italic; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Test Page for Feishu Inbox Extension</h1>
+        
+        <p>This is a <strong>test page</strong> designed to validate the <em>Feishu Inbox Chrome extension</em> functionality. The extension should extract this content and convert it to <code>Markdown</code> format.</p>
+
+        <h2>Features to Test</h2>
+        
+        <h3>Basic Text Formatting</h3>
+        <p>This paragraph contains <strong>bold text</strong>, <em>italic text</em>, and <code>inline code</code>. It should be properly converted to Markdown.</p>
+
+        <h3>Lists</h3>
+        <p>Unordered list:</p>
+        <ul>
+            <li>First item</li>
+            <li>Second item with <strong>bold text</strong></li>
+            <li>Third item with a <a href="https://example.com">link</a></li>
+        </ul>
+
+        <p>Ordered list:</p>
+        <ol>
+            <li>First numbered item</li>
+            <li>Second numbered item</li>
+            <li>Third numbered item</li>
+        </ol>
+
+        <h3>Links and Images</h3>
+        <p>Here's a <a href="https://feishu.cn" target="_blank">link to Feishu</a>.</p>
+        <img src="https://via.placeholder.com/300x200" alt="Placeholder image for testing">
+
+        <h3>Code Blocks</h3>
+        <p>Inline code: <code>const message = "Hello World";</code></p>
+        
+        <p>Code block:</p>
+        <pre><code class="language-javascript">function greetUser(name) {
+    console.log(`Hello, ${name}!`);
+    return `Welcome to Feishu Inbox, ${name}`;
+}</code></pre>
+
+        <h3>Blockquotes</h3>
+        <blockquote>
+            <p>This is a blockquote that should be converted to Markdown format with proper indentation and formatting.</p>
+        </blockquote>
+
+        <h3>Tables</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Title Extraction</td>
+                    <td>✓ Working</td>
+                    <td>Extracts from title tag and og:title</td>
+                </tr>
+                <tr>
+                    <td>Content Conversion</td>
+                    <td>✓ Working</td>
+                    <td>Converts HTML to Markdown</td>
+                </tr>
+                <tr>
+                    <td>Screenshot Capture</td>
+                    <td>✓ Working</td>
+                    <td>Optional feature</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <hr>
+
+        <h2>Additional Content</h2>
+        
+        <h4>Nested Elements</h4>
+        <p>This paragraph contains <strong>bold text with <em>nested italic</em> text</strong> to test complex formatting.</p>
+
+        <h5>Deep Nesting</h5>
+        <p>Testing deep nested content extraction and proper Markdown conversion.</p>
+
+        <h6>Smallest Heading</h6>
+        <p>This tests the smallest heading level (h6) conversion.</p>
+
+        <!-- Hidden content that should be filtered out -->
+        <div class="hidden">
+            <p>This content is hidden and should not appear in the extracted content.</p>
+        </div>
+
+        <!-- Navigation and sidebar content to be filtered -->
+        <nav style="display: none;">
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+        </nav>
+    </main>
+
+    <footer>
+        <p>This is footer content that may or may not be extracted depending on the content selection algorithm.</p>
+    </footer>
+
+    <script>
+        // This script should be ignored during content extraction
+        console.log("Test page loaded");
+    </script>
+</body>
+</html>

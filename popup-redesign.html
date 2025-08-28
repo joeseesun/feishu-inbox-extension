@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Feishu Inbox</title>
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="stylesheet" href="css/popup-redesign.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header with site info -->
+        <header class="site-header">
+            <div class="site-favicon">
+                <div class="favicon-placeholder"></div>
+            </div>
+            <div class="site-info">
+                <h1 class="site-title" id="siteTitle">正在分析页面...</h1>
+                <p class="site-url" id="siteUrl"></p>
+            </div>
+            <div class="collection-status">
+                <div class="status-indicator" id="statusIndicator"></div>
+            </div>
+        </header>
+
+        <!-- Main Action Area -->
+        <main class="action-area">
+            <!-- Quick Collect Button -->
+            <button class="collect-btn" id="quickCollectBtn" disabled>
+                <div class="collect-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="collect-text">快速收集</span>
+            </button>
+
+            <!-- Action Options (Hidden by default) -->
+            <div class="action-options" id="actionOptions">
+                <div class="action-grid">
+                    <button class="action-item" id="collectWithScreenshot">
+                        <div class="action-icon">📸</div>
+                        <span>包含截图</span>
+                    </button>
+                    <button class="action-item" id="collectTextOnly">
+                        <div class="action-icon">📝</div>
+                        <span>仅文本</span>
+                    </button>
+                    <button class="action-item" id="collectAsMarkdown">
+                        <div class="action-icon">⬇️</div>
+                        <span>Markdown</span>
+                    </button>
+                    <button class="action-item" id="openSettings">
+                        <div class="action-icon">⚙️</div>
+                        <span>设置</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Progress States -->
+        <div class="progress-state" id="progressState" style="display: none;">
+            <div class="progress-animation">
+                <div class="progress-ring">
+                    <svg width="48" height="48" viewBox="0 0 48 48">
+                        <circle cx="24" cy="24" r="20" stroke="#e5e5e5" stroke-width="4" fill="none"/>
+                        <circle cx="24" cy="24" r="20" stroke="#0066ff" stroke-width="4" fill="none" 
+                                stroke-dasharray="125.6" stroke-dashoffset="125.6" class="progress-circle"/>
+                    </svg>
+                </div>
+            </div>
+            <p class="progress-text" id="progressText">正在保存到飞书...</p>
+        </div>
+
+        <!-- Success State -->
+        <div class="success-state" id="successState" style="display: none;">
+            <div class="success-animation">
+                <div class="checkmark">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="20" stroke="#00d084" stroke-width="4"/>
+                        <path d="16 24L20 28L32 16" stroke="#00d084" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+            <h3>收集成功</h3>
+            <p>已保存到你的飞书多维表格</p>
+            <button class="secondary-btn" id="openTableBtn">查看表格</button>
+        </div>
+
+        <!-- Error State -->
+        <div class="error-state" id="errorState" style="display: none;">
+            <div class="error-animation">
+                <div class="error-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="20" stroke="#ff4757" stroke-width="4"/>
+                        <path d="16 16L32 32M16 32L32 16" stroke="#ff4757" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+            <h3>收集失败</h3>
+            <p id="errorMessage">请检查网络连接后重试</p>
+            <button class="secondary-btn" id="retryBtn">重试</button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <button class="footer-btn" id="settingsBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                    <path d="M19.4 15A1.65 1.65 0 0 0 21 13.09V10.91A1.65 1.65 0 0 0 19.4 9C18.65 9 18 8.35 18 7.6V7.6A1.65 1.65 0 0 0 16.91 6H7.09A1.65 1.65 0 0 0 6 7.6V7.6C6 8.35 5.35 9 4.6 9A1.65 1.65 0 0 0 3 10.91V13.09A1.65 1.65 0 0 0 4.6 15C5.35 15 6 15.65 6 16.4V16.4A1.65 1.65 0 0 0 7.09 18H16.91A1.65 1.65 0 0 0 18 16.4V16.4C18 15.65 18.65 15 19.4 15Z" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                设置
+            </button>
+            <button class="footer-btn" id="historyBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                    <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                历史
+            </button>
+        </footer>
+    </div>
+
+    <script src="js/micro-interactions.js"></script>
+    <script src="js/popup-redesign.js"></script>
+</body>
+</html>

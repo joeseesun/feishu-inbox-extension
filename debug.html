@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Feishu Inbox - Connection Debug</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 20px; }
+        .debug-section { margin-bottom: 20px; padding: 15px; background: #f5f5f5; border-radius: 8px; }
+        .error { color: #e74c3c; }
+        .success { color: #27ae60; }
+        .info { color: #3498db; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 4px; overflow-x: auto; }
+        button { padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #2980b9; }
+        input { padding: 8px; width: 300px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Feishu Inbox Connection Debug</h1>
+    
+    <div class="debug-section">
+        <h3>📝 Test Configuration</h3>
+        <div>
+            <label>App ID:</label><br>
+            <input type="text" id="appId" value="cli_a8250092182a500e">
+        </div>
+        <div>
+            <label>App Secret:</label><br>
+            <input type="password" id="appSecret" value="NVJH0EfY8okFCHs6SKfdrecXU4J7IIP7">
+        </div>
+        <div>
+            <label>Table URL:</label><br>
+            <input type="text" id="tableUrl" value="https://xiangyangqiaomu.feishu.cn/base/SvZEb1irRawBEsseAUGcFvv4nbe?table=tblJlIKUL573YWjk&view=vewSl681bS" style="width: 500px;">
+        </div>
+        <button onclick="testConnection()">🔬 Test Connection</button>
+        <button onclick="clearLogs()">🧹 Clear Logs</button>
+    </div>
+
+    <div class="debug-section">
+        <h3>📊 Connection Status</h3>
+        <div id="status">Ready to test...</div>
+    </div>
+
+    <div class="debug-section">
+        <h3>📋 Debug Logs</h3>
+        <pre id="logs">Logs will appear here...</pre>
+    </div>
+
+    <script>
+        let logs = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toISOString();
+            logs.push(`[${timestamp}] ${type.toUpperCase()}: ${message}`);
+            updateLogsDisplay();
+            console.log(`${type.toUpperCase()}: ${message}`);
+        }
+        
+        function updateLogsDisplay() {
+            document.getElementById('logs').textContent = logs.join('\n');
+        }
+        
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = type;
+        }
+        
+        function clearLogs() {
+            logs = [];
+            updateLogsDisplay();
+            updateStatus('Logs cleared');
+        }
+        
+        function parseTableUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                const pathParts = urlObj.pathname.split('/');
+                
+                if (pathParts.length >= 3 && pathParts[1] === 'base') {
+                    const appToken = pathParts[2];
+                    const tableId = urlObj.searchParams.get('table');
+                    
+                    if (appToken && tableId) {
+                        log(`Parsed URL - AppToken: ${appToken}, TableId: ${tableId}`);
+                        return { appToken, tableId };
+                    }
+                }
+                
+                throw new Error('Invalid URL format');
+            } catch (error) {
+                log(`URL parsing failed: ${error.message}`, 'error');
+                return null;
+            }
+        }
+        
+        async function testConnection() {
+            updateStatus('Testing connection...', 'info');
+            log('=== Starting Connection Test ===');
+            
+            const appId = document.getElementById('appId').value.trim();
+            const appSecret = document.getElementById('appSecret').value.trim();
+            const tableUrl = document.getElementById('tableUrl').value.trim();
+            
+            // Validate inputs
+            if (!appId || !appSecret || !tableUrl) {
+                const error = 'Missing required fields';
+                log(error, 'error');
+                updateStatus(error, 'error');
+                return;
+            }
+            
+            // Parse table URL
+            const parsed = parseTableUrl(tableUrl);
+            if (!parsed) {
+                updateStatus('Invalid table URL format', 'error');
+                return;
+            }
+            
+            const settings = {
+                appId,
+                appSecret,
+                appToken: parsed.appToken,
+                tableId: parsed.tableId,
+                tableUrl
+            };
+            
+            log(`Testing with settings: ${JSON.stringify({...settings, appSecret: '***'}, null, 2)}`);
+            
+            try {
+                // Test connection via extension background script
+                const result = await chrome.runtime.sendMessage({
+                    action: 'testConnection',
+                    settings: settings
+                });
+                
+                log(`Connection result: ${JSON.stringify(result, null, 2)}`);
+                
+                if (result && result.success) {
+                    const message = `Connection successful! Found ${result.fieldsCount || 0} fields`;
+                    log(message, 'success');
+                    updateStatus(message, 'success');
+                    
+                    if (result.data && result.data.length > 0) {
+                        log('Table fields:');
+                        result.data.forEach((field, index) => {
+                            log(`  ${index + 1}. ${field.field_name} (${field.type})`);
+                        });
+                    }
+                } else {
+                    const error = result.error || 'Unknown error';
+                    log(`Connection failed: ${error}`, 'error');
+                    updateStatus(`Connection failed: ${error}`, 'error');
+                }
+            } catch (error) {
+                const errorMsg = `Extension error: ${error.message}`;
+                log(errorMsg, 'error');
+                updateStatus(errorMsg, 'error');
+            }
+            
+            log('=== Connection Test Complete ===');
+        }
+        
+        // Initialize
+        log('Debug page loaded');
+        updateStatus('Ready to test connection');
+    </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Feishu Inbox",
+  "version": "1.0.0",
+  "description": "Automatically capture webpage content and save to Feishu multidimensional table",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://open.feishu.cn/*",
+    "https://*.feishu.cn/*"
+  ],
+  "action": {
+    "default_title": "飞书收件箱 - 点击收藏当前页面"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["js/content-enhanced.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "js/background.js"
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

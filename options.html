@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feishu Inbox - 设置</title>
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="stylesheet" href="css/options.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <img src="icons/icon48.png" alt="Feishu Inbox" class="logo-icon">
+                        <div class="logo-text">
+                            <h1>Feishu Inbox</h1>
+                            <p>智能网页收集助手</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-outline" id="testConnection">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            测试连接
+                        </button>
+                        <button class="btn btn-black" id="saveSettings">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M19 21H5C4.44772 21 4 20.5523 4 20V4C4 3.44772 4.44772 3 5 3H16L20 7V20C20 20.5523 19.5523 21 19 21Z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M17 21V13H7V21" stroke="currentColor" stroke-width="2"/>
+                                <path d="M7 3V8H15" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                            保存设置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="app-nav">
+            <div class="container">
+                <div class="nav-tabs">
+                    <button class="nav-tab active" data-tab="connection">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <path d="M16 12.9V17.1C16 17.9284 15.3284 18.6 14.5 18.6H9.5C8.67157 18.6 8 17.9284 8 17.1V12.9C8 12.0716 8.67157 11.4 9.5 11.4H14.5C15.3284 11.4 16 12.0716 16 12.9Z" stroke="currentColor" stroke-width="2"/>
+                            <path d="M12 11.4V8.4C12 6.63269 10.6673 5.3 8.9 5.3H8.1C6.33269 5.3 5 6.63269 5 8.4V11.4" stroke="currentColor" stroke-width="2"/>
+                            <path d="M19 11.4V8.4C19 6.63269 17.6673 5.3 15.9 5.3H15.1C13.3327 5.3 12 6.63269 12 8.4V11.4" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        连接设置
+                    </button>
+                    <button class="nav-tab" data-tab="history">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                            <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        历史记录
+                    </button>
+                    <button class="nav-tab" data-tab="about">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                            <path d="M9.09 9C9.3251 8.33167 9.78915 7.76811 10.4 7.40913C11.0109 7.05016 11.7289 6.91894 12.4272 7.03871C13.1255 7.15849 13.7588 7.52152 14.2151 8.06353C14.6713 8.60553 14.9211 9.29152 14.92 10C14.92 12 11.92 13 11.92 13" stroke="currentColor" stroke-width="2"/>
+                            <path d="M12 17H12.01" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        关于
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="container">
+                <!-- Connection Settings Tab -->
+                <div class="tab-content active" id="connection-tab">
+                    <div class="settings-section">
+                        <h2>飞书应用配置</h2>
+                        <p class="section-description">配置你的飞书应用凭据以连接到多维表格</p>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="appId" class="form-label">
+                                    App ID
+                                    <span class="required">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    id="appId" 
+                                    class="form-input" 
+                                    placeholder="cli_xxxxxxxxxxxxxxxx"
+                                    autocomplete="off"
+                                >
+                                <div class="form-help">在飞书开放平台获取你的应用ID</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="appSecret" class="form-label">
+                                    App Secret
+                                    <span class="required">*</span>
+                                </label>
+                                <input 
+                                    type="password" 
+                                    id="appSecret" 
+                                    class="form-input" 
+                                    placeholder="请输入App Secret"
+                                    autocomplete="off"
+                                >
+                                <div class="form-help">你的应用密钥，请妥善保管</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tableUrl" class="form-label">
+                                多维表格URL
+                                <span class="required">*</span>
+                            </label>
+                            <input 
+                                type="url" 
+                                id="tableUrl" 
+                                class="form-input" 
+                                placeholder="https://example.feishu.cn/base/xxxxx"
+                            >
+                            <div class="form-help">完整的飞书多维表格链接地址</div>
+                        </div>
+
+                        <div class="connection-status" id="connectionStatus">
+                            <div class="status-indicator status-unknown"></div>
+                            <span class="status-text">连接状态未知</span>
+                        </div>
+
+                        <!-- Debug buttons for testing -->
+                        <div style="margin-top: 20px; padding: 20px; background: #f0f0f0; border-radius: 8px;">
+                            <h3 style="margin: 0 0 10px 0;">调试工具</h3>
+                            <button type="button" id="fillTestDataBtn" style="margin: 5px;">填充测试数据</button>
+                            <button type="button" id="manualSaveBtn" style="margin: 5px;">手动保存</button>
+                            <button type="button" id="checkStorageBtn" style="margin: 5px;">检查存储</button>
+                            <button type="button" id="saveTestSettingsBtn" style="margin: 5px;">保存测试设置</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2>表格字段映射</h2>
+                        <p class="section-description">确保你的表格包含以下字段</p>
+                        
+                        <div class="field-mapping">
+                            <div class="field-item">
+                                <div class="field-info">
+                                    <span class="field-name">Title</span>
+                                    <span class="field-type">文本</span>
+                                </div>
+                                <div class="field-description">网页标题</div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-info">
+                                    <span class="field-name">Description</span>
+                                    <span class="field-type">文本</span>
+                                </div>
+                                <div class="field-description">网页描述</div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-info">
+                                    <span class="field-name">URL</span>
+                                    <span class="field-type">文本</span>
+                                </div>
+                                <div class="field-description">网页链接</div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-info">
+                                    <span class="field-name">Content</span>
+                                    <span class="field-type">文本</span>
+                                </div>
+                                <div class="field-description">网页内容（Markdown格式）</div>
+                            </div>
+                            <div class="field-item">
+                                <div class="field-info">
+                                    <span class="field-name">Screenshot</span>
+                                    <span class="field-type">附件</span>
+                                </div>
+                                <div class="field-description">网页截图（可选）</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- History Tab -->
+                <div class="tab-content" id="history-tab">
+                    <div class="settings-section">
+                        <h2>收集历史</h2>
+                        <p class="section-description">查看和管理你收集的网页内容</p>
+                        
+                        <div class="history-stats">
+                            <div class="stat-item">
+                                <div class="stat-number" id="totalCollections">0</div>
+                                <div class="stat-label">总收集数</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="thisWeekCollections">0</div>
+                                <div class="stat-label">本周收集</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="totalWords">0</div>
+                                <div class="stat-label">总字数</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="topDomain">-</div>
+                                <div class="stat-label">常用网站</div>
+                            </div>
+                        </div>
+                        
+                        <div class="history-controls">
+                            <div class="search-box">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                                <input type="text" placeholder="搜索历史记录..." id="historySearch">
+                            </div>
+                            <button class="btn btn-outline" id="clearHistory">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <polyline points="3,6 5,6 21,6" stroke="currentColor" stroke-width="2"/>
+                                    <path d="M19,6V20C19,21 18,22 17,22H7C6,22 5,21 5,20V6M8,6V4C8,3 9,2 10,2H14C15,2 16,3 16,4V6" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                                清空历史
+                            </button>
+                            <button class="btn btn-outline" id="exportHistory">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <path d="M21 15V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V15" stroke="currentColor" stroke-width="2"/>
+                                    <polyline points="7,10 12,15 17,10" stroke="currentColor" stroke-width="2"/>
+                                    <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                                导出历史
+                            </button>
+                        </div>
+
+                        <div class="history-list" id="historyList">
+                            <div class="history-empty">
+                                <div class="empty-icon">📚</div>
+                                <h3>还没有收集任何内容</h3>
+                                <p>使用扩展收集网页后，历史记录会显示在这里</p>
+                                <div class="quick-actions">
+                                    <button class="btn btn-primary" onclick="window.close()">开始收集</button>
+                                    <a href="https://xiangyangqiaomu.feishu.cn/base/SvZEb1irRawBEsseAUGcFvv4nbe" target="_blank" class="btn btn-outline">查看飞书表格</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About Tab -->
+                <div class="tab-content" id="about-tab">
+                    <div class="settings-section">
+                        <h2>关于 Feishu Inbox</h2>
+                        <p class="section-description">智能网页收集助手</p>
+                        
+                        <div class="about-content">
+                            <div class="about-item">
+                                <h3>版本信息</h3>
+                                <p>当前版本：v1.0.0</p>
+                            </div>
+
+                            <div class="about-item">
+                                <h3>功能介绍</h3>
+                                <ul class="feature-list">
+                                    <li>点击图标收藏网页并保存到飞书</li>
+                                    <li>智能提取网页内容</li>
+                                    <li>右键菜单快捷操作</li>
+                                    <li>本地收藏记录管理</li>
+                                </ul>
+                            </div>
+
+                            <div class="about-item">
+                                <h3>使用方法</h3>
+                                <div class="usage-steps">
+                                    <div class="step">
+                                        <span class="step-number">1</span>
+                                        <div class="step-content">
+                                            <p>在连接设置中配置你的飞书应用信息</p>
+                                        </div>
+                                    </div>
+                                    <div class="step">
+                                        <span class="step-number">2</span>
+                                        <div class="step-content">
+                                            <p>点击扩展图标收藏当前网页</p>
+                                        </div>
+                                    </div>
+                                    <div class="step">
+                                        <span class="step-number">3</span>
+                                        <div class="step-content">
+                                            <p>在历史记录中查看收藏的内容</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="about-item">
+                                <h3>隐私说明</h3>
+                                <p>所有数据本地存储，直连飞书API，不经过第三方服务器。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner"></div>
+            <p>正在处理...</p>
+        </div>
+    </div>
+
+    <script src="js/micro-interactions.js"></script>
+    <script src="js/options.js"></script>
+    <script src="fix-tabs.js"></script>
+    <script src="test-options.js"></script>
+    <script src="test-tabs.js"></script>
+    <script src="add-test-history.js"></script>
+    
+    <!-- Inline Emergency Tab Fix -->
+    <script>
+    console.log('🔧 Inline Tab Fix Starting...');
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            console.log('🚀 Setting up inline tab handlers...');
+            
+            // Simple, direct tab switching function
+            function simpleTabSwitch(targetTab) {
+                console.log('Switching to:', targetTab);
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.style.display = 'none';
+                    content.classList.remove('active');
+                });
+                
+                // Show target content
+                const targetContent = document.getElementById(targetTab + '-tab');
+                if (targetContent) {
+                    targetContent.style.display = 'block';
+                    targetContent.classList.add('active');
+                    console.log('✅ Content shown for:', targetTab);
+                } else {
+                    console.log('❌ Content not found for:', targetTab);
+                }
+                
+                // Update nav tab states
+                document.querySelectorAll('.nav-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.getAttribute('data-tab') === targetTab) {
+                        tab.classList.add('active');
+                        console.log('✅ Nav updated for:', targetTab);
+                    }
+                });
+            }
+            
+            // Attach click handlers to all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                const tabName = tab.getAttribute('data-tab');
+                console.log('Setting up tab:', tabName);
+                
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Tab clicked:', tabName);
+                    simpleTabSwitch(tabName);
+                });
+            });
+            
+            // Initialize to connection tab
+            simpleTabSwitch('connection');
+            
+            console.log('✅ Inline tab setup complete!');
+        }, 200);
+    });
+    </script>
+</body>
+</html>
