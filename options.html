@@ -21,6 +21,26 @@
                         </div>
                     </div>
                     <div class="header-actions">
+                        <!-- Social Links -->
+                        <div class="social-links">
+                            <a href="https://x.com/vista8" target="_blank" class="social-link" title="Follow on X (Twitter)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"/>
+                                </svg>
+                            </a>
+                            <a href="https://github.com/joeseesun/" target="_blank" class="social-link" title="View on GitHub">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" fill="currentColor"/>
+                                </svg>
+                            </a>
+                            <button class="social-link" id="donateButton" title="打赏作者">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <!-- Main Actions -->
                         <button class="btn btn-outline" id="testConnection">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                                 <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -44,39 +64,14 @@
         <!-- Navigation -->
         <nav class="app-nav">
             <div class="container">
-                <div class="nav-tabs">
-                    <button class="nav-tab active" data-tab="connection">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                            <path d="M16 12.9V17.1C16 17.9284 15.3284 18.6 14.5 18.6H9.5C8.67157 18.6 8 17.9284 8 17.1V12.9C8 12.0716 8.67157 11.4 9.5 11.4H14.5C15.3284 11.4 16 12.0716 16 12.9Z" stroke="currentColor" stroke-width="2"/>
-                            <path d="M12 11.4V8.4C12 6.63269 10.6673 5.3 8.9 5.3H8.1C6.33269 5.3 5 6.63269 5 8.4V11.4" stroke="currentColor" stroke-width="2"/>
-                            <path d="M19 11.4V8.4C19 6.63269 17.6673 5.3 15.9 5.3H15.1C13.3327 5.3 12 6.63269 12 8.4V11.4" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        连接设置
-                    </button>
-                    <button class="nav-tab" data-tab="history">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-                            <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        历史记录
-                    </button>
-                    <button class="nav-tab" data-tab="about">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-                            <path d="M9.09 9C9.3251 8.33167 9.78915 7.76811 10.4 7.40913C11.0109 7.05016 11.7289 6.91894 12.4272 7.03871C13.1255 7.15849 13.7588 7.52152 14.2151 8.06353C14.6713 8.60553 14.9211 9.29152 14.92 10C14.92 12 11.92 13 11.92 13" stroke="currentColor" stroke-width="2"/>
-                            <path d="M12 17H12.01" stroke="currentColor" stroke-width="2"/>
-                        </svg>
-                        关于
-                    </button>
-                </div>
             </div>
         </nav>
 
         <!-- Main Content -->
         <main class="app-main">
             <div class="container">
-                <!-- Connection Settings Tab -->
-                <div class="tab-content active" id="connection-tab">
+                <!-- Connection Settings -->
+                <div class="settings-content">
                     <div class="settings-section">
                         <h2>飞书应用配置</h2>
                         <p class="section-description">配置你的飞书应用凭据以连接到多维表格</p>
@@ -128,17 +123,8 @@
                         </div>
 
                         <div class="connection-status" id="connectionStatus">
-                            <div class="status-indicator status-unknown"></div>
-                            <span class="status-text">连接状态未知</span>
-                        </div>
-
-                        <!-- Debug buttons for testing -->
-                        <div style="margin-top: 20px; padding: 20px; background: #f0f0f0; border-radius: 8px;">
-                            <h3 style="margin: 0 0 10px 0;">调试工具</h3>
-                            <button type="button" id="fillTestDataBtn" style="margin: 5px;">填充测试数据</button>
-                            <button type="button" id="manualSaveBtn" style="margin: 5px;">手动保存</button>
-                            <button type="button" id="checkStorageBtn" style="margin: 5px;">检查存储</button>
-                            <button type="button" id="saveTestSettingsBtn" style="margin: 5px;">保存测试设置</button>
+                            <div class="status-indicator status-connected"></div>
+                            <span class="status-text">就绪</span>
                         </div>
                     </div>
 
@@ -185,125 +171,6 @@
                         </div>
                     </div>
                 </div>
-
-
-                <!-- History Tab -->
-                <div class="tab-content" id="history-tab">
-                    <div class="settings-section">
-                        <h2>收集历史</h2>
-                        <p class="section-description">查看和管理你收集的网页内容</p>
-                        
-                        <div class="history-stats">
-                            <div class="stat-item">
-                                <div class="stat-number" id="totalCollections">0</div>
-                                <div class="stat-label">总收集数</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-number" id="thisWeekCollections">0</div>
-                                <div class="stat-label">本周收集</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-number" id="totalWords">0</div>
-                                <div class="stat-label">总字数</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-number" id="topDomain">-</div>
-                                <div class="stat-label">常用网站</div>
-                            </div>
-                        </div>
-                        
-                        <div class="history-controls">
-                            <div class="search-box">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                    <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
-                                    <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2"/>
-                                </svg>
-                                <input type="text" placeholder="搜索历史记录..." id="historySearch">
-                            </div>
-                            <button class="btn btn-outline" id="clearHistory">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                    <polyline points="3,6 5,6 21,6" stroke="currentColor" stroke-width="2"/>
-                                    <path d="M19,6V20C19,21 18,22 17,22H7C6,22 5,21 5,20V6M8,6V4C8,3 9,2 10,2H14C15,2 16,3 16,4V6" stroke="currentColor" stroke-width="2"/>
-                                </svg>
-                                清空历史
-                            </button>
-                            <button class="btn btn-outline" id="exportHistory">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                    <path d="M21 15V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V15" stroke="currentColor" stroke-width="2"/>
-                                    <polyline points="7,10 12,15 17,10" stroke="currentColor" stroke-width="2"/>
-                                    <line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2"/>
-                                </svg>
-                                导出历史
-                            </button>
-                        </div>
-
-                        <div class="history-list" id="historyList">
-                            <div class="history-empty">
-                                <div class="empty-icon">📚</div>
-                                <h3>还没有收集任何内容</h3>
-                                <p>使用扩展收集网页后，历史记录会显示在这里</p>
-                                <div class="quick-actions">
-                                    <button class="btn btn-primary" onclick="window.close()">开始收集</button>
-                                    <a href="https://xiangyangqiaomu.feishu.cn/base/SvZEb1irRawBEsseAUGcFvv4nbe" target="_blank" class="btn btn-outline">查看飞书表格</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- About Tab -->
-                <div class="tab-content" id="about-tab">
-                    <div class="settings-section">
-                        <h2>关于 Feishu Inbox</h2>
-                        <p class="section-description">智能网页收集助手</p>
-                        
-                        <div class="about-content">
-                            <div class="about-item">
-                                <h3>版本信息</h3>
-                                <p>当前版本：v1.0.0</p>
-                            </div>
-
-                            <div class="about-item">
-                                <h3>功能介绍</h3>
-                                <ul class="feature-list">
-                                    <li>点击图标收藏网页并保存到飞书</li>
-                                    <li>智能提取网页内容</li>
-                                    <li>右键菜单快捷操作</li>
-                                    <li>本地收藏记录管理</li>
-                                </ul>
-                            </div>
-
-                            <div class="about-item">
-                                <h3>使用方法</h3>
-                                <div class="usage-steps">
-                                    <div class="step">
-                                        <span class="step-number">1</span>
-                                        <div class="step-content">
-                                            <p>在连接设置中配置你的飞书应用信息</p>
-                                        </div>
-                                    </div>
-                                    <div class="step">
-                                        <span class="step-number">2</span>
-                                        <div class="step-content">
-                                            <p>点击扩展图标收藏当前网页</p>
-                                        </div>
-                                    </div>
-                                    <div class="step">
-                                        <span class="step-number">3</span>
-                                        <div class="step-content">
-                                            <p>在历史记录中查看收藏的内容</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="about-item">
-                                <h3>隐私说明</h3>
-                                <p>所有数据本地存储，直连飞书API，不经过第三方服务器。</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </main>
 
@@ -315,72 +182,67 @@
             <div class="loading-spinner"></div>
             <p>正在处理...</p>
         </div>
+
+        <!-- Donation Modal -->
+        <div class="modal-overlay" id="donateModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>打赏作者</h3>
+                    <button class="modal-close" id="closeModal">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <path d="M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="donation-content">
+                        <p>如果这个工具对你有帮助，欢迎打赏支持开发者继续维护和改进！</p>
+                        <div class="qr-container">
+                            <img src="https://newimg.t5t6.com/1751870053373-97dc7339-5191-4dde-b891-bf4fb4fe8118.png" 
+                                 alt="打赏二维码" 
+                                 class="donation-qr">
+                        </div>
+                        <p class="qr-description">扫码打赏任意金额 ❤️</p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <script src="js/micro-interactions.js"></script>
     <script src="js/options.js"></script>
-    <script src="fix-tabs.js"></script>
-    <script src="test-options.js"></script>
-    <script src="test-tabs.js"></script>
-    <script src="add-test-history.js"></script>
     
-    <!-- Inline Emergency Tab Fix -->
     <script>
-    console.log('🔧 Inline Tab Fix Starting...');
-    
-    document.addEventListener('DOMContentLoaded', function() {
-        setTimeout(function() {
-            console.log('🚀 Setting up inline tab handlers...');
+    (function() {
+        function initModal() {
+            const donateButton = document.getElementById('donateButton');
+            const donateModal = document.getElementById('donateModal');
+            const closeModal = document.getElementById('closeModal');
             
-            // Simple, direct tab switching function
-            function simpleTabSwitch(targetTab) {
-                console.log('Switching to:', targetTab);
-                
-                // Hide all tab contents
-                document.querySelectorAll('.tab-content').forEach(content => {
-                    content.style.display = 'none';
-                    content.classList.remove('active');
+            if (donateButton && donateModal) {
+                donateButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    donateModal.style.display = 'flex';
                 });
                 
-                // Show target content
-                const targetContent = document.getElementById(targetTab + '-tab');
-                if (targetContent) {
-                    targetContent.style.display = 'block';
-                    targetContent.classList.add('active');
-                    console.log('✅ Content shown for:', targetTab);
-                } else {
-                    console.log('❌ Content not found for:', targetTab);
-                }
+                closeModal.addEventListener('click', function() {
+                    donateModal.style.display = 'none';
+                });
                 
-                // Update nav tab states
-                document.querySelectorAll('.nav-tab').forEach(tab => {
-                    tab.classList.remove('active');
-                    if (tab.getAttribute('data-tab') === targetTab) {
-                        tab.classList.add('active');
-                        console.log('✅ Nav updated for:', targetTab);
+                donateModal.addEventListener('click', function(e) {
+                    if (e.target === donateModal) {
+                        donateModal.style.display = 'none';
                     }
                 });
             }
-            
-            // Attach click handlers to all nav tabs
-            document.querySelectorAll('.nav-tab').forEach(tab => {
-                const tabName = tab.getAttribute('data-tab');
-                console.log('Setting up tab:', tabName);
-                
-                tab.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    console.log('Tab clicked:', tabName);
-                    simpleTabSwitch(tabName);
-                });
-            });
-            
-            // Initialize to connection tab
-            simpleTabSwitch('connection');
-            
-            console.log('✅ Inline tab setup complete!');
-        }, 200);
-    });
+        }
+        
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initModal);
+        } else {
+            initModal();
+        }
+    })();
     </script>
 </body>
 </html>

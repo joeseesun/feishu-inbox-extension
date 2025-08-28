@@ -156,6 +156,7 @@ class OptionsController {
       testButton.onclick = () => this.testConnection();
       console.log('✅ 测试按钮绑定完成');
     }
+
   }
 
   async testConnection() {
@@ -186,6 +187,7 @@ class OptionsController {
       alert('测试失败: ' + error.message);
     }
   }
+
 }
 
 // 全局变量
