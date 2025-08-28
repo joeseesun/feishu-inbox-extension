@@ -12,8 +12,12 @@
   ],
   "host_permissions": [
     "https://open.feishu.cn/*",
-    "https://*.feishu.cn/*"
+    "https://*.feishu.cn/*",
+    "https://newimg.t5t6.com/*"
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' https://newimg.t5t6.com data:;"
+  },
   "action": {
     "default_title": "飞书收件箱 - 点击收藏当前页面"
   },
