@@ -1,4 +1,12 @@
 // Background script for Feishu API integration
+console.log('🚀 Background script loaded at:', new Date().toISOString());
+console.log('🚀 Chrome extension APIs available:', {
+  tabs: !!chrome.tabs,
+  action: !!chrome.action,
+  runtime: !!chrome.runtime,
+  storage: !!chrome.storage
+});
+
 class FeishuAPI {
   constructor(settings = {}) {
     this.baseURL = 'https://open.feishu.cn/open-apis';
@@ -98,17 +106,25 @@ class FeishuAPI {
     }
   }
 
-  // Upload file to Feishu (for screenshots)
+  // Upload file to Feishu Drive (for bitable attachments)
   async uploadFile(fileBlob, filename) {
     try {
       const token = await this.getTenantAccessToken();
       
+      console.log('📤 Uploading screenshot to Feishu Drive...', {
+        filename: filename,
+        size: Math.round(fileBlob.size / 1024) + 'KB'
+      });
+
+      // Step 1: Upload file to Feishu Drive with correct parameters
       const formData = new FormData();
       formData.append('file', fileBlob, filename);
       formData.append('file_name', filename);
-      formData.append('parent_type', 'bitable_file');
+      formData.append('parent_type', 'bitable_image'); // Correct type for bitable images
+      formData.append('parent_node', this.appToken); // Use app token as parent
+      formData.append('size', fileBlob.size.toString()); // Required by API
 
-      const response = await fetch(`${this.baseURL}/drive/v1/files/upload_all`, {
+      const response = await fetch(`${this.baseURL}/drive/v1/medias/upload_all`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -116,11 +132,31 @@ class FeishuAPI {
         body: formData
       });
 
-      const result = await response.json();
+      // 先获取原始文本，检查是否是有效JSON
+      const responseText = await response.text();
+      console.log('📋 File upload response text:', responseText.substring(0, 200) + '...');
+      
+      let result;
+      try {
+        result = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('❌ File upload JSON parsing failed:', parseError);
+        throw new Error(`Invalid JSON response from file upload: ${responseText.substring(0, 100)}`);
+      }
       
       if (result.code !== 0) {
-        throw new Error(`Failed to upload file: ${result.msg}`);
+        throw new Error(`File upload API error: ${result.msg || result.message || 'Unknown error'}`);
       }
+      
+      if (!result.data?.file_token) {
+        throw new Error('File upload succeeded but no file_token returned');
+      }
+      
+      console.log('✅ Screenshot uploaded successfully:', {
+        file_token: result.data.file_token.substring(0, 20) + '...',
+        filename: filename,
+        response_code: result.code
+      });
 
       return result.data.file_token;
     } catch (error) {
@@ -144,18 +180,51 @@ class FeishuAPI {
         }
       };
 
-      // Handle screenshot if provided
+      // Handle screenshot attachment - this is the critical part
       if (data.screenshot) {
         try {
+          console.log('🖼️ Starting screenshot upload process...');
+          console.log('🖼️ Screenshot blob info:', {
+            size: data.screenshot.blob.size,
+            type: data.screenshot.blob.type,
+            filename: data.screenshot.filename
+          });
+          
+          // Upload file to Feishu Drive first
           const fileToken = await this.uploadFile(data.screenshot.blob, data.screenshot.filename);
+          
+          if (!fileToken) {
+            throw new Error('Upload succeeded but no file_token received');
+          }
+          
+          // Format attachment field according to Feishu Bitable spec
           recordData.fields['Screenshot'] = [{
             file_token: fileToken,
             name: data.screenshot.filename,
-            type: 'image'
+            type: 'image',
+            size: data.screenshot.blob.size,
+            url: '' // Will be filled by Feishu
           }];
-        } catch (error) {
-          console.warn('Failed to upload screenshot, saving without it:', error);
+          
+          console.log('✅ Screenshot attachment prepared for bitable:', {
+            file_token: fileToken.substring(0, 20) + '...',
+            filename: data.screenshot.filename,
+            size_kb: Math.round(data.screenshot.blob.size / 1024)
+          });
+          
+        } catch (uploadError) {
+          console.error('❌ Screenshot upload process failed:', {
+            error: uploadError.message,
+            stack: uploadError.stack?.substring(0, 200),
+            screenshot_size: data.screenshot ? Math.round(data.screenshot.blob.size / 1024) + 'KB' : 'N/A',
+            filename: data.screenshot?.filename || 'N/A'
+          });
+          
+          // Critical: Don't let screenshot failure block content saving
+          console.log('⚠️ Continuing without screenshot - content is more important');
         }
+      } else {
+        console.log('ℹ️ No screenshot captured, saving text content only');
       }
 
       // Create record in bitable
@@ -538,10 +607,138 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
+// Test screenshot capture function
+async function testScreenshotCapture() {
+  try {
+    console.log('🔍 Testing screenshot capture...');
+    
+    // Get active tab
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    const tab = tabs[0];
+    
+    if (!tab) {
+      throw new Error('No active tab found');
+    }
+    
+    console.log('📋 Active tab info:', {
+      id: tab.id,
+      url: tab.url?.substring(0, 50) + '...',
+      windowId: tab.windowId,
+      status: tab.status
+    });
+    
+    // Test screenshot capture
+    console.log('📸 Attempting captureVisibleTab...');
+    const screenshotDataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
+      format: 'png',
+      quality: 85
+    });
+    
+    if (!screenshotDataUrl) {
+      throw new Error('captureVisibleTab returned null/undefined');
+    }
+    
+    console.log('✅ Screenshot captured successfully!');
+    console.log('📊 Screenshot stats:', {
+      dataUrlLength: screenshotDataUrl.length,
+      format: screenshotDataUrl.substring(0, 30),
+      estimatedSize: Math.round(screenshotDataUrl.length * 0.75 / 1024) + 'KB'
+    });
+    
+    // Test blob conversion
+    const response = await fetch(screenshotDataUrl);
+    const blob = await response.blob();
+    
+    console.log('✅ Blob conversion successful:', {
+      size: blob.size,
+      type: blob.type,
+      sizeKB: Math.round(blob.size / 1024)
+    });
+    
+    return { success: true, dataUrl: screenshotDataUrl, blob: blob };
+    
+  } catch (error) {
+    console.error('❌ Screenshot test failed:', {
+      error: error.message,
+      stack: error.stack?.substring(0, 200)
+    });
+    return { success: false, error: error.message };
+  }
+}
+
+// Test basic functionality
+console.log('🧪 Setting up click listener...');
+
 // Handle extension icon clicks
 chrome.action.onClicked.addListener(async (tab) => {
   try {
-    console.log('🖱️ Extension icon clicked');
+    console.log('🖱️ Extension icon clicked for tab:', {
+      id: tab.id,
+      url: tab.url?.substring(0, 50) + '...',
+      windowId: tab.windowId
+    });
+    
+    // STEP 1: Test screenshot capture (we know this works)
+    console.log('📸 Capturing screenshot for upload test...');
+    const screenshotDataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
+      format: 'png',
+      quality: 85
+    });
+    
+    if (!screenshotDataUrl) {
+      console.error('❌ Screenshot capture failed');
+      await showBadge('✗', '#F44336');
+      return;
+    }
+    
+    const response = await fetch(screenshotDataUrl);
+    const blob = await response.blob();
+    
+    console.log('✅ Screenshot ready for upload:', {
+      size: Math.round(blob.size / 1024) + 'KB',
+      type: blob.type
+    });
+    
+    // STEP 2: Test Feishu API configuration
+    console.log('🧪 STEP 2: Testing Feishu configuration...');
+    await loadUserSettings();
+    
+    console.log('📋 Feishu API status:', {
+      hasAppId: !!feishuAPI.appId,
+      hasAppSecret: !!feishuAPI.appSecret, 
+      hasAppToken: !!feishuAPI.appToken,
+      hasTableId: !!feishuAPI.tableId,
+      appId: feishuAPI.appId ? feishuAPI.appId.substring(0, 10) + '...' : 'MISSING',
+      tableId: feishuAPI.tableId || 'MISSING'
+    });
+    
+    if (!feishuAPI.appId || !feishuAPI.appSecret) {
+      console.error('❌ Feishu configuration missing - check options page');
+      await showBadge('⚠', '#ffa726');
+      return;
+    }
+    
+    // STEP 3: Test file upload
+    console.log('🧪 STEP 3: Testing screenshot upload to Feishu...');
+    
+    try {
+      const filename = `test-screenshot-${Date.now()}.png`;
+      const fileToken = await feishuAPI.uploadFile(blob, filename);
+      
+      console.log('✅ File upload successful:', {
+        fileToken: fileToken?.substring(0, 20) + '...',
+        filename: filename
+      });
+      
+      await showBadge('✓', '#4CAF50');
+      
+    } catch (uploadError) {
+      console.error('❌ File upload failed:', {
+        error: uploadError.message,
+        stack: uploadError.stack?.substring(0, 300)
+      });
+      await showBadge('✗', '#F44336');
+    }
     
     // 立即显示一个badge测试
     await showBadge('🔄', '#2196F3');
@@ -554,6 +751,56 @@ chrome.action.onClicked.addListener(async (tab) => {
       return;
     }
     console.log('📄 Page data extracted:', pageData.title);
+    
+    // Test screenshot capture first - this should ALWAYS work for visible tabs
+    try {
+      console.log('📸 Testing screenshot capture for tab:', tab.id);
+      
+      // Test if we can capture screenshots
+      const screenshotDataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
+        format: 'png',
+        quality: 85
+      });
+      
+      if (!screenshotDataUrl) {
+        throw new Error('captureVisibleTab returned null - check permissions');
+      }
+      
+      console.log('📸 Screenshot data URL length:', screenshotDataUrl.length);
+      console.log('📸 Screenshot data URL start:', screenshotDataUrl.substring(0, 50));
+      
+      // Convert to blob for upload
+      const response = await fetch(screenshotDataUrl);
+      const blob = await response.blob();
+      
+      if (blob.size === 0) {
+        throw new Error('Screenshot blob is empty');
+      }
+      
+      // Save screenshot data for upload  
+      pageData.screenshot = {
+        blob: blob,
+        filename: `screenshot-${Date.now()}.png`,
+        dataUrl: screenshotDataUrl // Keep for debugging
+      };
+      
+      console.log('✅ Screenshot captured and ready for upload:', {
+        size: Math.round(blob.size / 1024) + 'KB',
+        filename: pageData.screenshot.filename,
+        blobType: blob.type,
+        tabInfo: `${tab.id} in window ${tab.windowId}`
+      });
+      
+    } catch (screenshotError) {
+      console.error('❌ Screenshot capture completely failed:', {
+        error: screenshotError.message,
+        stack: screenshotError.stack,
+        tabId: tab.id,
+        windowId: tab.windowId,
+        tabUrl: tab.url?.substring(0, 100) + '...'
+      });
+      // Continue without screenshot - content is sacred, screenshots are just decoration
+    }
     
     // Show loading state
     await showBadge('...', '#2196F3'); // Blue dots for loading
@@ -641,20 +888,10 @@ async function addToHistory(data) {
  */
 async function extractPageData(tab) {
   try {
-    console.log('🔍 Attempting to extract data from content script...');
+    console.log('🔍 Requesting data from content script...');
     
-    // First, try to inject content script if needed
-    try {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        files: ['js/content-enhanced.js']
-      });
-      console.log('✅ Content script injected successfully');
-    } catch (injectionError) {
-      console.log('ℹ️ Content script already exists or injection failed:', injectionError.message);
-    }
-    
-    // Now try to get data from content script
+    // Content script should already be injected via manifest.json
+    // No manual injection needed - this was causing the duplicate declaration error
     const pageData = await chrome.tabs.sendMessage(tab.id, { action: 'extractData' });
     if (pageData && pageData.content && pageData.content.length > 100) {
       console.log('✅ Rich content extracted from content script:', {

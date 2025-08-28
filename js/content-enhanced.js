@@ -4,6 +4,9 @@
  * @author The Obsessive Designer
  */
 
+// Prevent duplicate declarations if script is injected multiple times
+if (typeof window.FeishuInboxExtractor === 'undefined') {
+
 // Enhanced content extractor with better performance and UX
 class EnhancedWebpageExtractor {
   constructor() {
@@ -887,5 +890,9 @@ window.addEventListener('beforeunload', () => {
   extractor.destroy();
 });
 
-// Export for debugging
-window.FeishuInboxExtractor = extractor;
+// Export for debugging - only if not already exists
+if (!window.FeishuInboxExtractor) {
+  window.FeishuInboxExtractor = extractor;
+}
+
+} // End of main undefined check
